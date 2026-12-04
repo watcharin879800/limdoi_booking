@@ -1,26 +1,21 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-forest: #2f6b3a;
+  --color-sand: #f6f3ec;
+  --font-sans: var(--font-thai), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-sand);
+  color: #1c1917;
+}
+
+/* Tailwind v4 ใช้สีตัวอักษรเป็นสีเส้นขอบโดยปริยาย ทำให้เส้นเข้มเกินไป */
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--color-stone-200);
+  }
 }
