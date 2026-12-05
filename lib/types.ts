@@ -16,10 +16,9 @@ export interface Campsite {
   id: string;
   name: string;
   description: string;
-  capacity: number;
   pricePerNight: number;
   weekendPrice: number | null;
-  maxGuestsPerTent: number;
+  maxGuests: number;
   images: CampsiteImage[];
 }
 
@@ -34,15 +33,17 @@ export interface Equipment {
 
 export interface DayAvailability {
   date: string;
-  booked: number;
-  remaining: number;
+  booked: boolean;
+  available: boolean;
   price: number;
+  closed: boolean;
+  note: string;
   past: boolean;
 }
 
 export interface Quote {
   nights: number;
-  perNight: { date: string; pricePerTent: number }[];
+  perNight: { date: string; price: number; note: string }[];
   campsiteAmount: number;
   items: { equipmentId: string; name: string; quantity: number; pricePerNight: number; amount: number }[];
   equipmentAmount: number;
@@ -65,7 +66,6 @@ export interface Booking {
   checkIn: string;
   checkOut: string;
   nights: number;
-  tents: number;
   guests: number;
   contactName: string;
   phone: string;
@@ -96,4 +96,40 @@ export interface PaymentInfo {
   accountNumber: string;
   promptPay: string;
   note: string;
+}
+
+export interface Highlight {
+  icon: string;
+  title: string;
+  detail: string;
+}
+
+export interface SiteInfo {
+  name: string;
+  tagline: string;
+  heroImageUrl: string;
+  about: string;
+  aboutImageUrl: string;
+  highlights: Highlight[];
+  checkInTime: string;
+  checkOutTime: string;
+  address: string;
+  mapUrl: string;
+  phone: string;
+  lineId: string;
+  lineUrl: string;
+  facebookUrl: string;
+}
+
+export interface Post {
+  id: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  coverUrl: string | null;
+  eventStart: string | null;
+  eventEnd: string | null;
+  pinned: boolean;
+  publishedAt: string | null;
+  createdAt: string;
 }

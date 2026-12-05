@@ -72,7 +72,7 @@ export function BookingDetail() {
   }
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="space-y-4">
       <Link href="/bookings" className="text-sm text-stone-500">
         ‹ ประวัติการจอง
       </Link>
@@ -84,7 +84,7 @@ export function BookingDetail() {
         </div>
       )}
 
-      <section className="rounded-2xl bg-white p-4 text-center">
+      <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-200/60 text-center">
         <p className="text-sm text-stone-500">เลขการจอง</p>
         <button
           type="button"
@@ -100,11 +100,11 @@ export function BookingDetail() {
         <span className={`mt-2 inline-block rounded-full px-3 py-1 text-sm ${status.className}`}>{status.label}</span>
       </section>
 
-      <section className="rounded-2xl bg-white p-4 text-sm">
+      <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-200/60 text-sm">
         <h2 className="mb-2 text-base font-semibold">{booking.campsite.name}</h2>
         <Row label="เช็กอิน" value={thaiDate(booking.checkIn)} />
         <Row label="เช็กเอาต์" value={thaiDate(booking.checkOut)} />
-        <Row label="จำนวน" value={`${booking.nights} คืน · ${booking.tents} เต็นท์ · ${booking.guests} คน`} />
+        <Row label="จำนวน" value={`${booking.nights} คืน · ${booking.guests} คน`} />
         <Row label="ค่าลาน" value={baht(booking.campsiteAmount)} />
         {booking.items.map((i) => (
           <Row key={i.id} label={`${i.name} × ${i.quantity}`} value={baht(i.amount)} />
@@ -123,7 +123,7 @@ export function BookingDetail() {
       </section>
 
       {canPay && (
-        <section className="space-y-3 rounded-2xl bg-white p-4">
+        <section className="space-y-3 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-200/60">
           <h2 className="font-semibold">ชำระเงิน {baht(booking.totalAmount)}</h2>
           {lastRejected && (
             <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
@@ -175,7 +175,7 @@ export function BookingDetail() {
       )}
 
       {booking.payments.length > 0 && (
-        <section className="rounded-2xl bg-white p-4 text-sm">
+        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-200/60 text-sm">
           <h2 className="mb-2 font-semibold">สลิปที่แนบ</h2>
           {booking.payments.map((p) => (
             <div key={p.id} className="flex items-center justify-between py-1">

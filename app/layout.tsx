@@ -1,31 +1,53 @@
 import type { Metadata, Viewport } from 'next';
-import { Noto_Sans_Thai } from 'next/font/google';
+import { Kanit, Noto_Sans_Thai } from 'next/font/google';
 import { Suspense } from 'react';
 import { AuthProvider } from '@/components/AuthProvider';
-import { BottomNav } from '@/components/BottomNav';
+import { MobileNav } from '@/components/MobileNav';
+import { SiteFooter } from '@/components/SiteFooter';
+import { SiteHeader, StaticHeader } from '@/components/SiteHeader';
+import { DEFAULT_SITE, getSite } from '@/lib/server';
 import './globals.css';
 
 const thai = Noto_Sans_Thai({ variable: '--font-thai', subsets: ['thai', 'latin'] });
+const display = Kanit({ variable: '--font-display-th', subsets: ['thai', 'latin'], weight: ['500', '600'] });
 
 export const metadata: Metadata = {
-  title: 'จองลานกางเต็นท์ | Limdoi Camping',
-  description: 'จองลานกางเต็นท์และเช่าอุปกรณ์ Limdoi Camping',
+  title: 'Limdoi Camping | จองลานกางเต็นท์',
+  description: 'จองลานกางเต็นท์ เช่าอุปกรณ์ และติดตามกิจกรรมของ Limdoi Camping',
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#2f6b3a',
+  viewportFit: 'cover',
+  themeColor: '#1d4426',
 };
+
+async function Header() {
+  const site = await getSite();
+  return <SiteHeader name={site.name} />;
+}
+
+async function Footer() {
+  return <SiteFooter site={await getSite()} />;
+}
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="th" className={`${thai.variable} h-full antialiased`}>
-      <body className="min-h-full font-sans">
+    <html lang="th" className={`${thai.variable} ${display.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col font-sans">
         <AuthProvider>
-          <main className="mx-auto max-w-lg pb-24">{children}</main>
+          <Suspense fallback={<StaticHeader name={DEFAULT_SITE.name} />}>
+            <Header />
+          </Suspense>
+          <main className="flex-1">{children}</main>
+          <div className="mt-16 bg-pine pb-mobile-nav md:pb-0">
+            <Suspense fallback={<SiteFooter site={DEFAULT_SITE} />}>
+              <Footer />
+            </Suspense>
+          </div>
           <Suspense>
-            <BottomNav />
+            <MobileNav />
           </Suspense>
         </AuthProvider>
       </body>

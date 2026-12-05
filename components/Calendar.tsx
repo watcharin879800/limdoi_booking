@@ -2,23 +2,28 @@
 
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
-import { TH_MONTHS_FULL, todayStr } from '@/lib/format';
+import { TH_MONTHS_FULL, thaiDate, todayStr } from '@/lib/format';
 import type { DayAvailability } from '@/lib/types';
 
 const WEEKDAYS = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
 
 const ymd = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+const addDays = (date: string, n: number) => {
+  const [y, m, d] = date.split('-').map(Number);
+  return ymd(y, m - 1, d + n);
+};
+const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 
 interface Props {
   campsiteId: string;
   checkIn: string | null;
   checkOut: string | null;
-  tents: number;
   onChange: (checkIn: string | null, checkOut: string | null) => void;
 }
 
-// แตะวันแรก = เช็กอิน, แตะวันถัดไป = เช็กเอาต์
-export function Calendar({ campsiteId, checkIn, checkOut, tents, onChange }: Props) {
+// แตะวันไหน = เช็กอินวันนั้น และเช็กเอาต์วันถัดไปให้อัตโนมัติ (1 คืน)
+// อยากพักต่อ แตะวันที่จะออกซึ่งอยู่หลังวันเช็กอิน
+export function Calendar({ campsiteId, checkIn, checkOut, onChange }: Props) {
   const today = todayStr();
   const [month, setMonth] = useState(() => {
     const [y, m] = today.split('-').map(Number);
@@ -49,13 +54,25 @@ export function Calendar({ campsiteId, checkIn, checkOut, tents, onChange }: Pro
   ];
   const canGoBack = from > today.slice(0, 8) + '01';
 
+  const isFull = (date: string) => {
+    const info = days[date];
+    return info ? !info.available : false;
+  };
+
+  // ขยายวันเช็กเอาต์ไปถึง date ได้ ถ้าทุกคืนในช่วงนั้นยังว่าง
+  function canExtendTo(date: string) {
+    if (!checkIn || date <= checkIn) return false;
+    for (let d = checkIn; d < date; d = addDays(d, 1)) if (isFull(d)) return false;
+    return true;
+  }
+
   function pick(date: string) {
-    if (!checkIn || checkOut || date <= checkIn) onChange(date, null);
-    else onChange(checkIn, date);
+    if (checkIn && date !== checkOut && canExtendTo(date)) onChange(checkIn, date);
+    else onChange(date, addDays(date, 1));
   }
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-3">
+    <div className="mx-auto w-full max-w-md">
       <div className="mb-2 flex items-center justify-between">
         <button
           type="button"
@@ -88,10 +105,9 @@ export function Calendar({ campsiteId, checkIn, checkOut, tents, onChange }: Pro
           if (!date) return <div key={`e${i}`} />;
           const info = days[date];
           const past = date < today;
-          const full = info ? info.remaining < tents : false;
+          const full = isFull(date);
           // วันเช็กเอาต์เลือกได้แม้คืนนั้นเต็ม เพราะไม่ได้พักคืนนั้น
-          const selectingCheckOut = !!checkIn && !checkOut && date > checkIn;
-          const disabled = past || (full && !selectingCheckOut);
+          const disabled = past || (full && !canExtendTo(date));
           const isStart = date === checkIn;
           const isEnd = date === checkOut;
           const inRange = checkIn && checkOut && date > checkIn && date < checkOut;
@@ -110,16 +126,28 @@ export function Calendar({ campsiteId, checkIn, checkOut, tents, onChange }: Pro
               <span>{Number(date.slice(8))}</span>
               {info && !past && (
                 <span className={`text-[10px] leading-none ${isStart || isEnd ? 'text-white/80' : full ? 'text-rose-400' : 'text-stone-400'}`}>
-                  {info.remaining === 0 ? 'เต็ม' : `ว่าง ${info.remaining}`}
+                  {info.closed ? 'ปิด' : info.booked ? 'เต็ม' : 'ว่าง'}
                 </span>
               )}
             </button>
           );
         })}
       </div>
-      <p className="mt-2 text-center text-xs text-stone-500">
-        {!checkIn ? 'แตะเลือกวันเช็กอิน' : !checkOut ? 'แตะเลือกวันเช็กเอาต์' : 'แตะวันใหม่เพื่อเลือกอีกครั้ง'}
-      </p>
+      {checkIn && checkOut ? (
+        <div className="mt-3 rounded-xl bg-forest/10 p-3 text-center text-sm">
+          <p className="font-semibold text-forest-dark">
+            เข้า {thaiDate(checkIn)} → ออก {thaiDate(checkOut)} · {nightsBetween(checkIn, checkOut)} คืน
+          </p>
+          <p className="mt-1 text-xs text-stone-500">
+            อยากพักต่อ แตะวันที่จะเช็กเอาต์ ·{' '}
+            <button type="button" onClick={() => onChange(null, null)} className="font-semibold text-forest underline">
+              เลือกวันใหม่
+            </button>
+          </p>
+        </div>
+      ) : (
+        <p className="mt-2 text-center text-xs text-stone-500">แตะวันที่จะเข้าพัก</p>
+      )}
     </div>
   );
 }

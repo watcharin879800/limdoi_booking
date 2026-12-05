@@ -1,15 +1,16 @@
 import { RequireLogin } from '@/components/AuthProvider';
+import { PageHero } from '@/components/PageHero';
 import { BookingHistory } from './BookingHistory';
 
 export default function BookingsPage() {
   return (
     <>
-      <header className="bg-forest px-5 pt-8 pb-6 text-white">
-        <h1 className="text-2xl font-bold">ประวัติการจอง</h1>
-      </header>
-      <RequireLogin>
-        <BookingHistory />
-      </RequireLogin>
+      <PageHero title="การจองของฉัน" subtitle="ดูสถานะ แนบสลิป และรายละเอียดการจองทั้งหมด" />
+      <div className="container-page max-w-3xl py-8">
+        <RequireLogin message="เข้าสู่ระบบด้วย LINE เพื่อดูประวัติการจองของคุณ">
+          <BookingHistory />
+        </RequireLogin>
+      </div>
     </>
   );
 }

@@ -28,3 +28,15 @@ export const STATUS: Record<BookingStatus, { label: string; className: string }>
   CANCELLED: { label: 'ยกเลิก', className: 'bg-rose-100 text-rose-700' },
   EXPIRED: { label: 'หมดเวลาชำระ', className: 'bg-stone-200 text-stone-500' },
 };
+
+// ช่วงวันกิจกรรม เช่น "24 – 25 ธ.ค. 2569" หรือ "24 ธ.ค. 2569"
+export function eventRange(start: string | null, end: string | null) {
+  if (!start) return null;
+  if (!end || end.slice(0, 10) === start.slice(0, 10)) return thaiDate(start);
+  const [a, b] = [thaiDate(start), thaiDate(end)];
+  const [ad, am, ay] = a.split(' ');
+  const [, bm, by] = b.split(' ');
+  if (ay === by && am === bm) return `${ad} – ${b}`;
+  if (ay === by) return `${ad} ${am} – ${b}`;
+  return `${a} – ${b}`;
+}
